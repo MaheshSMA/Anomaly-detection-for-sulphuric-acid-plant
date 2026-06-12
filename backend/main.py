@@ -1,17 +1,27 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from simulator import (
-    generate_furnace,
-    generate_converter,
-    generate_absorption,
-    modes
-)
+from data_service import build_full_snapshot
+from mqtt_ingest import publish_control_mode, start_mqtt_listener
+from simulator import modes
+from state import get_source_status, set_source_mode
 
-from inference import detect
-from state import latest_data
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mqtt_client = start_mqtt_listener()
+    app.state.mqtt_client = mqtt_client
+    try:
+        yield
+    finally:
+        if mqtt_client is not None:
+            mqtt_client.loop_stop()
+            mqtt_client.disconnect()
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 # ---------------- CORS ----------------
@@ -28,40 +38,48 @@ app.add_middleware(
 
 @app.get("/data")
 def get_data():
+    try:
+        snapshot = build_full_snapshot()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
-    furnace = generate_furnace()
-    converter = generate_converter()
-    absorption = generate_absorption()
-
-    latest_data["furnace"] = {
-        "values": furnace,
-        **detect("furnace", furnace)
+    return {
+        **snapshot,
+        "system": get_source_status(),
     }
-
-    latest_data["converter"] = {
-        "values": converter,
-        **detect("converter", converter)
-    }
-
-    latest_data["absorption"] = {
-        "values": absorption,
-        **detect("absorption", absorption)
-    }
-
-    return latest_data
 
 
 # ---------------- CONTROL ----------------
 
 @app.post("/inject/{node}/{mode}")
 def inject(node: str, mode: str):
+    if node not in modes:
+        raise HTTPException(status_code=404, detail=f"Unknown node: {node}")
+
+    if mode not in {"normal", "drift", "spike"}:
+        raise HTTPException(status_code=400, detail=f"Unsupported mode: {mode}")
 
     modes[node] = mode
+    published = publish_control_mode(node, mode)
 
     return {
         "node": node,
-        "mode": mode
+        "mode": mode,
+        "mqtt_published": published,
     }
+
+
+@app.get("/source")
+def get_source():
+    return get_source_status()
+
+
+@app.post("/source/{mode}")
+def update_source(mode: str):
+    try:
+        return set_source_mode(mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 #uvicorn main:app --reload

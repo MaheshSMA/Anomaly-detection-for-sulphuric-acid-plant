@@ -66,3 +66,16 @@ def generate_absorption():
         values[3] += 150
 
     return values
+
+
+def generate_for_node(node):
+    generators = {
+        "furnace": generate_furnace,
+        "converter": generate_converter,
+        "absorption": generate_absorption,
+    }
+
+    if node not in generators:
+        raise ValueError(f"Unknown node: {node}")
+
+    return generators[node]()

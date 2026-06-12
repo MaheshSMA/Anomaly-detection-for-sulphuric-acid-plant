@@ -12,7 +12,7 @@ def detect(node, values):
 
     x = (values - config["mean"]) / config["std"]
 
-    x = torch.tensor([x], dtype=torch.float32)
+    x = torch.tensor(np.expand_dims(x, axis=0), dtype=torch.float32)
 
     with torch.no_grad():
 

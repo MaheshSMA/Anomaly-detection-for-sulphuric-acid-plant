@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  background: #0f172a;
+  color: white;
+  font-family: Inter, sans-serif;
+}
+
+/* Improved scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Better text selection */
+::selection {
+  background: rgba(56, 189, 248, 0.3);
+  color: white;
+}
+
+/* Smooth transitions for all elements */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Custom component styles */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Button improvements */
+.btn-primary {
+  @apply text-black font-semibold px-4 py-2 rounded-xl transition-all duration-200;
+  background-color: #38bdf8;
+}
+
+.btn-primary:hover {
+  @apply bg-blue-400 shadow-lg;
+}
+
+.btn-secondary {
+  @apply text-white font-semibold px-4 py-2 rounded-xl transition-all duration-200;
+  background-color: #1e293b;
+}
+
+.btn-secondary:hover {
+  @apply bg-slate-600 shadow-lg;
+}
+
+/* Status badge improvements */
+.status-badge {
+  @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide;
+}
+
+.status-critical {
+  @apply bg-red-500 text-white;
+}
+
+.status-warning {
+  @apply bg-yellow-500 text-black;
+}
+
+.status-normal {
+  @apply bg-green-500 text-white;
+}
+
+/* Chart container improvements */
+.chart-container {
+  @apply rounded-2xl p-6 shadow-lg border border-slate-700;
+  background-color: #1e293b;
+}
+
+/* Parameter selector improvements */
+.param-button {
+  @apply p-3 rounded-xl transition-all duration-200 font-medium text-sm;
+}
+
+.param-button:hover {
+  @apply scale-105;
+}
+
+.param-active {
+  @apply text-black shadow-md;
+  background-color: #38bdf8;
+}
+
+.param-inactive {
+  @apply bg-slate-700 text-gray-300 hover:bg-slate-600;
+}
+
+/* Alert improvements */
+.alert-item {
+  @apply bg-red-900/20 border border-red-500/50 p-4 rounded-xl backdrop-blur-sm;
+}
+
+.alert-title {
+  @apply font-bold text-red-400 mb-2;
+}
+
+.alert-description {
+  @apply text-gray-300 text-sm;
+}
+
+/* Control panel improvements */
+.control-section {
+  @apply bg-slate-800/50 p-4 rounded-xl border border-slate-700;
+}
+
+.control-button {
+  @apply flex-1 p-3 rounded-xl font-semibold text-white transition-all duration-200;
+}
+
+.control-button:hover {
+  @apply scale-105 shadow-lg;
+}
+
+.control-drift {
+  @apply bg-yellow-600 hover:bg-yellow-500;
+}
+
+.control-spike {
+  @apply bg-red-600 hover:bg-red-500;
+}
+
+.control-reset {
+  @apply bg-green-600 hover:bg-green-500;
+}

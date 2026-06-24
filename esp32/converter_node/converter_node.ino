@@ -4,7 +4,7 @@
 
 const char* WIFI_SSID = "Madhav_Keshava";
 const char* WIFI_PASSWORD = "Radhe_Radhe";
-const char* MQTT_HOST = "10.124.130.146";
+const char* MQTT_HOST = "10.68.44.146";
 const int MQTT_PORT = 1883;
 const char* MQTT_CLIENT_ID = "esp8266-converter-node";
 const char* MQTT_TOPIC = "plant/converter/telemetry";

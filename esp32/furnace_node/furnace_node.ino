@@ -2,9 +2,9 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
-const char* WIFI_SSID = "YOUR_WIFI_NAME";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-const char* MQTT_HOST = "192.168.1.100";
+const char* WIFI_SSID = "Madhav_Keshava";
+const char* WIFI_PASSWORD = "Radhe_Radhe";
+const char* MQTT_HOST = "10.68.44.146";
 const int MQTT_PORT = 1883;
 const char* MQTT_CLIENT_ID = "esp8266-furnace-node";
 const char* MQTT_TOPIC = "plant/furnace/telemetry";

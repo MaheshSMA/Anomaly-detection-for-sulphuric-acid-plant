@@ -1,5 +1,5 @@
-import Dashboard from "./pages/Dashboard";
+import EfferdDashboard2 from "./EfferdDashboard2";
 
 export default function App() {
-  return <Dashboard />;
+  return <EfferdDashboard2 />;
 }

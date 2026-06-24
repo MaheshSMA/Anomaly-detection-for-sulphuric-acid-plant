@@ -29,7 +29,7 @@ export default function PlantTopology({ data }) {
             w-32 h-32 rounded-2xl shadow-lg border-2 border-white/20
             ${getColor(data.furnace.severity)}
             flex items-center justify-center
-            font-bold text-black text-lg
+            font-bold text-white text-lg
             transition-all duration-300 hover:scale-105
           `}>
             Furnace
@@ -59,7 +59,7 @@ export default function PlantTopology({ data }) {
             w-32 h-32 rounded-2xl shadow-lg border-2 border-white/20
             ${getColor(data.converter.severity)}
             flex items-center justify-center
-            font-bold text-black text-lg
+            font-bold text-white text-lg
             transition-all duration-300 hover:scale-105
           `}>
             Converter
@@ -89,7 +89,7 @@ export default function PlantTopology({ data }) {
             w-32 h-32 rounded-2xl shadow-lg border-2 border-white/20
             ${getColor(data.absorption.severity)}
             flex items-center justify-center
-            font-bold text-black text-lg
+            font-bold text-white text-lg
             transition-all duration-300 hover:scale-105
           `}>
             Absorption

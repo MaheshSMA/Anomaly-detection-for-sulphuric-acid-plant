@@ -2,7 +2,11 @@ import json
 import os
 from datetime import datetime, timezone
 
+from env_loader import load_backend_env
 from state import NODES, set_mqtt_connected, set_mqtt_enabled, update_sensor_values
+
+
+load_backend_env()
 
 try:
     import paho.mqtt.client as mqtt
@@ -62,17 +66,20 @@ def _handle_payload(topic, payload_bytes):
 
 def _on_connect(client, userdata, flags, reason_code, properties=None):
     set_mqtt_connected(True)
+    print(f"[MQTT] Connected to broker {MQTT_BROKER_HOST}:{MQTT_BROKER_PORT}")
     for node in NODES:
         client.subscribe(_expected_topic(node))
 
 
 def _on_disconnect(client, userdata, disconnect_flags, reason_code, properties=None):
     set_mqtt_connected(False)
+    print("[MQTT] Disconnected from broker")
 
 
 def _on_message(client, userdata, message):
     try:
         _handle_payload(message.topic, message.payload)
+        print(f"[MQTT] Accepted telemetry on {message.topic}")
     except Exception as exc:  # pragma: no cover - best effort logging
         print(f"[MQTT] Ignored message on {message.topic}: {exc}")
 

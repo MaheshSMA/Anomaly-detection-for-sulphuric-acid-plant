@@ -1,4 +1,4 @@
-#include <WiFi.h>
+#include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 
@@ -6,7 +6,7 @@ const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 const char* MQTT_HOST = "192.168.1.100";
 const int MQTT_PORT = 1883;
-const char* MQTT_CLIENT_ID = "esp32-furnace-node";
+const char* MQTT_CLIENT_ID = "esp8266-furnace-node";
 const char* MQTT_TOPIC = "plant/furnace/telemetry";
 const char* MQTT_CONTROL_TOPIC = "plant/furnace/control";
 
@@ -18,21 +18,36 @@ const unsigned long PUBLISH_INTERVAL_MS = 1000;
 
 String currentMode = "normal";
 
+void logLine(const String& message) {
+  Serial.print("[furnace] ");
+  Serial.println(message);
+}
+
 float randomFloat(float minValue, float maxValue) {
   return minValue + ((float)random(0, 10000) / 10000.0f) * (maxValue - minValue);
 }
 
 void connectWiFi() {
+  logLine("Connecting to WiFi...");
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
   }
+  logLine("WiFi connected");
+  Serial.print("[furnace] IP: ");
+  Serial.println(WiFi.localIP());
 }
 
 void connectMQTT() {
+  logLine("Connecting to MQTT...");
   while (!mqttClient.connected()) {
-    mqttClient.connect(MQTT_CLIENT_ID);
-    mqttClient.subscribe(MQTT_CONTROL_TOPIC);
+    if (mqttClient.connect(MQTT_CLIENT_ID)) {
+      mqttClient.subscribe(MQTT_CONTROL_TOPIC);
+      logLine("MQTT connected");
+      return;
+    }
+    Serial.print("[furnace] MQTT connect failed, state=");
+    Serial.println(mqttClient.state());
     delay(500);
   }
 }
@@ -50,6 +65,8 @@ void onMessage(char* topic, byte* payload, unsigned int length) {
 
   const char* mode = doc["mode"] | "normal";
   currentMode = String(mode);
+  Serial.print("[furnace] Control mode: ");
+  Serial.println(currentMode);
 }
 
 void buildValues(float values[3]) {
@@ -80,10 +97,15 @@ void publishTelemetry() {
   char payload[256];
   serializeJson(doc, payload);
   mqttClient.publish(MQTT_TOPIC, payload);
+  Serial.print("[furnace] Published: ");
+  Serial.println(payload);
 }
 
 void setup() {
-  randomSeed(analogRead(0));
+  Serial.begin(115200);
+  delay(100);
+  logLine("Booting node");
+  randomSeed(analogRead(A0));
   connectWiFi();
   mqttClient.setServer(MQTT_HOST, MQTT_PORT);
   mqttClient.setCallback(onMessage);

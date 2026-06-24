@@ -1,7 +1,6 @@
-import torch
 import numpy as np
 
-from model_loader import models
+from model_loader import models, score_values
 
 
 def detect(node, values):
@@ -9,18 +8,9 @@ def detect(node, values):
     config = models[node]
 
     values = np.array(values)
+    loss = score_values(config["model"], config["mean"], config["std"], values)
 
-    x = (values - config["mean"]) / config["std"]
-
-    x = torch.tensor(np.expand_dims(x, axis=0), dtype=torch.float32)
-
-    with torch.no_grad():
-
-        output = config["model"](x)
-
-        loss = torch.mean((x - output) ** 2).item()
-
-    anomaly = loss > config["threshold"]
+    anomaly = loss > config["warning_threshold"]
 
     if not anomaly:
 
@@ -33,7 +23,7 @@ def detect(node, values):
 
     severity = "warning"
 
-    if loss > config["threshold"] * 3:
+    if loss > config["critical_threshold"]:
         severity = "critical"
 
     return {

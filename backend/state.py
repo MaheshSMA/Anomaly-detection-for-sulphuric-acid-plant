@@ -3,6 +3,11 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from threading import Lock
 
+from env_loader import load_backend_env
+
+
+load_backend_env()
+
 
 NODES = {
     "furnace": 3,
